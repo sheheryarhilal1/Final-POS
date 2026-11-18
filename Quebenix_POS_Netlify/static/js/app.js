@@ -193,13 +193,70 @@ try {
     db = structuredClone(defaults);
 }
 
-db.users ||= [];
-db.clients ||= [];
-db.sales ||= [];
-db.projects ||= [];
-db.expenses ||= [];
-db.services ||= [];
-db.settings ||= structuredClone(defaults.settings);
+db.users = Array.isArray(db.users) ? db.users : [];
+db.sales = Array.isArray(db.sales) ? db.sales : [];
+db.projects = Array.isArray(db.projects) ? db.projects : [];
+db.expenses = Array.isArray(db.expenses) ? db.expenses : [];
+db.services = Array.isArray(db.services) ? db.services : [];
+db.settings = db.settings && typeof db.settings === 'object'
+    ? { ...structuredClone(defaults.settings), ...db.settings }
+    : structuredClone(defaults.settings);
+
+/*
+   CLIENT DATA MIGRATION
+   Supports older client records and object-based client collections.
+   Existing client information is preserved; missing IDs/names are normalized.
+*/
+function normalizeClientRecord(client, index = 0) {
+    if (!client || typeof client !== 'object') return null;
+
+    const name = String(
+        client.name ??
+        client.client_name ??
+        client.full_name ??
+        client.contact_name ??
+        client.customer_name ??
+        client.company ??
+        client.company_name ??
+        ''
+    ).trim();
+
+    if (!name) return null;
+
+    return {
+        ...client,
+        id: client.id ?? client.client_id ?? client.customer_id ?? `legacy-client-${index + 1}`,
+        name,
+        company: client.company ?? client.company_name ?? '',
+        email: client.email ?? client.client_email ?? '',
+        phone: client.phone ?? client.client_phone ?? '',
+        address: client.address ?? client.client_address ?? '',
+        notes: client.notes ?? '',
+        created_at: client.created_at ?? client.createdAt ?? ''
+    };
+}
+
+const storedClients = Array.isArray(db.clients)
+    ? db.clients
+    : db.clients && typeof db.clients === 'object'
+        ? Object.values(db.clients)
+        : [];
+
+const legacyClients = Array.isArray(db.customers)
+    ? db.customers
+    : db.customers && typeof db.customers === 'object'
+        ? Object.values(db.customers)
+        : [];
+
+db.clients = [...storedClients, ...legacyClients]
+    .map((client, index) => normalizeClientRecord(client, index))
+    .filter(Boolean)
+    .filter((client, index, list) =>
+        list.findIndex(item => String(item.id) === String(client.id)) === index
+    );
+
+/* Keep the existing database key and all client data persistent. */
+localStorage.setItem('quebenix_pos_db', JSON.stringify(db));
 
 db.services.forEach(s => {
     s.packages ||= defaultPackages(s.price);
@@ -216,6 +273,40 @@ db.services.forEach(s => {
 
 function save() {
     localStorage.setItem('quebenix_pos_db', JSON.stringify(db));
+}
+
+function clientDisplayName(client) {
+    return String(
+        client?.name ??
+        client?.client_name ??
+        client?.full_name ??
+        client?.company ??
+        'Unnamed client'
+    ).trim();
+}
+
+function projectClientOptions(selectedId = '') {
+    const clients = Array.isArray(db.clients) ? db.clients : [];
+
+    if (!clients.length) {
+        return '<option value="">No clients available — add a client first</option>';
+    }
+
+    return `
+        <option value="">Select client</option>
+        ${clients.map(client => {
+            const id = String(client.id ?? '');
+            const name = clientDisplayName(client);
+            const company = String(client.company || '').trim();
+            const label = company && company !== name
+                ? `${name} — ${company}`
+                : name;
+
+            return `<option value="${esc(id)}" ${String(selectedId) === id ? 'selected' : ''}>
+                ${esc(label)}
+            </option>`;
+        }).join('')}
+    `;
 }
 
 save();
@@ -694,10 +785,10 @@ function clients() {
                     <tbody>
                         ${db.clients.slice().reverse().map(c => `
                             <tr>
-                                <td><b>${esc(c.name)}</b><small class="cell-sub">${esc(c.created_at)}</small></td>
+                                <td><b>${esc(clientDisplayName(c))}</b><small class="cell-sub">${esc(c.created_at || '')}</small></td>
                                 <td>${esc(c.company || '—')}</td>
                                 <td>${esc(c.email || c.phone || '—')}</td>
-                                <td><button class="icon-btn" onclick="deleteClient(${c.id})">×</button></td>
+                                <td><button class="icon-btn" onclick="deleteClient('${esc(String(c.id))}')">×</button></td>
                             </tr>
                         `).join('') || tableEmpty(4, 'No clients added yet.')}
                     </tbody>
@@ -1123,10 +1214,14 @@ function projects() {
             <input name="title" required>
 
             <label>Client</label>
-            <select name="client_id">
-                <option value="">Select client</option>
-                ${db.clients.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+            <select name="client_id" id="projectClientSelect">
+                ${projectClientOptions()}
             </select>
+            <small class="form-hint">
+                ${db.clients.length
+                    ? `${db.clients.length} client${db.clients.length === 1 ? '' : 's'} available`
+                    : 'Add a client in the Clients section to link it to this project.'}
+            </small>
 
             <label>Service</label>
             <input name="service">
@@ -1165,11 +1260,15 @@ function projects() {
                 ${db.projects.slice().reverse().map(p => `
                     <div class="project-row">
 
-                        <div class="project-avatar">${esc(p.title[0].toUpperCase())}</div>
+                        <div class="project-avatar">${esc(String(p.title || 'P').charAt(0).toUpperCase())}</div>
 
                         <div class="project-info">
-                            <b>${esc(p.title)}</b>
-                            <small>${esc(p.client_name || 'No client')} · ${esc(p.service || 'General')}</small>
+                            <b>${esc(p.title || 'Untitled project')}</b>
+                            <small>${esc(
+                                db.clients.find(c => String(c.id) === String(p.client_id))?.name ||
+                                p.client_name ||
+                                'No client'
+                            )} · ${esc(p.service || 'General')}</small>
                             <small>Due: ${esc(p.due_date || 'Not set')} · ${money(p.budget || 0)}</small>
                         </div>
 
@@ -1812,13 +1911,25 @@ function wireForms() {
 
         let d = data('#projectForm');
 
-        let c = db.clients.find(x => String(x.id) === d.client_id);
+        const selectedClientId = String(d.client_id || '');
+        const c = selectedClientId
+            ? db.clients.find(x => String(x.id) === selectedClientId)
+            : null;
+
+        if (selectedClientId && !c) {
+            alert('The selected client could not be found. Please refresh the Projects section and select a client again.');
+            return;
+        }
 
         db.projects.push({
             id: uid(),
             ...d,
+            client_id: c ? String(c.id) : '',
             budget: Number(d.budget || 0),
-            client_name: c?.name || ''
+            client_name: c ? clientDisplayName(c) : '',
+            client_company: c?.company || '',
+            client_email: c?.email || '',
+            client_phone: c?.phone || ''
         });
 
         save();
@@ -2235,7 +2346,7 @@ function deleteClient(id) {
 
     if (!confirm('Delete this client?')) return;
 
-    db.clients = db.clients.filter(x => x.id !== id);
+    db.clients = db.clients.filter(x => String(x.id) !== String(id));
 
     save();
     render();
