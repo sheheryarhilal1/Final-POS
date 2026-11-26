@@ -319,6 +319,8 @@ let user = null;
 let page = 'dashboard';
 let cart = [];
 let currentInvoice = null;
+let salesInvoicesUnlocked = false; // Staff access lasts until logout
+let reportsUnlocked = false; // Reports access lasts until logout
 
 const nav = [
     ['dashboard', '▦', 'Dashboard'],
@@ -588,10 +590,11 @@ function status(s) {
 
 function dashboard() {
 
-    let revenue = db.sales
-        .filter(s => s.status === 'Paid')
-        .reduce((a, s) => a + Number(s.total || 0), 0);
+   let revenue = db.sales
+    .filter(s => s.status === 'Paid')
+    .reduce((a, s) => a + Number(s.total || 0), 0);
 
+const isAdmin = user.role === 'Admin';
     let active = db.projects
         .filter(p => !['Completed', 'Cancelled'].includes(p.status)).length;
 
@@ -611,12 +614,23 @@ function dashboard() {
 
     </div>
 
-    <div class="stats-grid">
-        ${stat('Total revenue', money(revenue), 'Paid sales to date', true)}
-        ${stat('Total sales', db.sales.length, 'All transactions', false, '▣')}
-        ${stat('Active clients', db.clients.length, 'Client records', false, '◎')}
-        ${stat('Active projects', active, 'In progress or planning', false, '▤')}
-    </div>
+  <div class="stats-grid">
+
+    ${stat(
+        'Total revenue',
+        isAdmin ? money(revenue) : '••••••',
+        isAdmin ? 'Paid sales to date' : 'Restricted access',
+        true
+    )}
+
+    ${stat('Total sales', db.sales.length, 'All transactions', false, '▣')}
+
+    ${stat('Active clients', db.clients.length, 'Client records', false, '◎')}
+
+    ${stat('Active projects', active, 'In progress or planning', false, '▤')}
+
+</div>
+
 
     <div class="dashboard-grid">
 
@@ -1186,6 +1200,137 @@ function sales() {
         </div>
 
     </div>`;
+}
+
+/* =====================================================
+   ADMIN PASSWORD GATE — SALES & INVOICES
+===================================================== */
+
+function salesInvoicesPasswordGate() {
+    return `
+        <div class="page-heading">
+            <div>
+                <span class="eyebrow">RESTRICTED ACCESS</span>
+                <h1>Sales &amp; Invoices</h1>
+                <p>Admin authorization is required to access financial records.</p>
+            </div>
+        </div>
+
+        <div class="panel form-panel" style="max-width:480px;margin:35px auto;padding:28px;">
+            <div style="text-align:center;margin-bottom:22px;">
+                <div style="font-size:42px;margin-bottom:10px;">🔒</div>
+                <h2 style="margin:0 0 8px;">Admin Verification</h2>
+                <p class="subtext">Enter the Admin password to view sales and invoices.</p>
+            </div>
+
+            <form id="salesAccessForm">
+                <label for="salesAdminPassword">Admin Password</label>
+                <input
+                    type="password"
+                    name="admin_password"
+                    id="salesAdminPassword"
+                    placeholder="Enter Admin password"
+                    autocomplete="current-password"
+                    required
+                    autofocus
+                >
+                <div id="salesAccessError" aria-live="polite"></div>
+                <button class="btn primary full" type="submit" style="margin-top:16px;">
+                    Unlock Sales &amp; Invoices →
+                </button>
+            </form>
+        </div>
+    `;
+}
+
+function wireSalesInvoicesPasswordGate() {
+    const form = $('#salesAccessForm');
+    if (!form) return;
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+
+        const enteredPassword = String(new FormData(form).get('admin_password') || '');
+        const activeAdmin = db.users.find(account =>
+            account &&
+            account.role === 'Admin' &&
+            (account.active === true || account.active === 1 || account.active === '1') &&
+            String(account.password ?? '') === enteredPassword
+        );
+
+        if (!activeAdmin) {
+            $('#salesAccessError').innerHTML =
+                '<div class="flash error" role="alert">Incorrect Admin password. Access denied.</div>';
+            $('#salesAdminPassword').value = '';
+            $('#salesAdminPassword').focus();
+            return;
+        }
+
+        salesInvoicesUnlocked = true;
+        render();
+    });
+}
+
+/* =====================================================
+   ADMIN PASSWORD GATE — REPORTS
+===================================================== */
+
+function reportsPasswordGate() {
+    return `
+        <div class="page-heading">
+            <div>
+                <span class="eyebrow">RESTRICTED ACCESS</span>
+                <h1>Reports &amp; Insights</h1>
+                <p>Admin authorization is required to access business reports.</p>
+            </div>
+        </div>
+
+        <div class="panel form-panel" style="max-width:480px;margin:35px auto;padding:28px;">
+            <div style="text-align:center;margin-bottom:22px;">
+                <div style="font-size:42px;margin-bottom:10px;">🔒</div>
+                <h2 style="margin:0 0 8px;">Admin Verification</h2>
+                <p class="subtext">Enter the Admin password to view Reports &amp; Insights.</p>
+            </div>
+
+            <form id="reportsAccessForm">
+                <label for="reportsAdminPassword">Admin Password</label>
+                <input type="password" name="admin_password" id="reportsAdminPassword"
+                    placeholder="Enter Admin password" autocomplete="current-password" required autofocus>
+                <div id="reportsAccessError" aria-live="polite"></div>
+                <button class="btn primary full" type="submit" style="margin-top:16px;">
+                    Unlock Reports →
+                </button>
+            </form>
+        </div>
+    `;
+}
+
+function wireReportsPasswordGate() {
+    const form = $('#reportsAccessForm');
+    if (!form) return;
+
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+
+        const enteredPassword = String(new FormData(form).get('admin_password') || '');
+        const activeAdmin = db.users.find(account =>
+            account &&
+            account.role === 'Admin' &&
+            (account.active === true || account.active === 1 || account.active === '1') &&
+            String(account.password ?? '') === enteredPassword
+        );
+
+        if (!activeAdmin) {
+            $('#reportsAccessError').innerHTML =
+                '<div class="flash error" role="alert">Incorrect Admin password. Access denied.</div>';
+            $('#reportsAdminPassword').value = '';
+            $('#reportsAdminPassword').focus();
+            return;
+        }
+
+        reportsUnlocked = true;
+        render();
+    });
 }
 
 /* =====================================================
@@ -1777,10 +1922,38 @@ function render() {
 
         user = null;
         cart = [];
+        salesInvoicesUnlocked = false;
+        reportsUnlocked = false;
 
         history.replaceState({}, '', '#');
 
         render();
+        return;
+    }
+
+    // Staff must enter an active Admin password before viewing Reports.
+    if (page === 'reports' && user.role !== 'Admin' && !reportsUnlocked) {
+        $('#app').innerHTML = shell(reportsPasswordGate(), 'Reports access verification');
+        wireReportsPasswordGate();
+        return;
+    }
+
+    // Staff must enter an active Admin account password before viewing
+    // either the Sales & Invoices list or any individual invoice.
+    const isSalesOrInvoiceRoute =
+        page === 'sales' || location.hash.startsWith('#invoice-');
+
+    if (
+        isSalesOrInvoiceRoute &&
+        user.role !== 'Admin' &&
+        !salesInvoicesUnlocked
+    ) {
+        const gateTitle = location.hash.startsWith('#invoice-')
+            ? 'Invoice access verification'
+            : 'Sales & invoices access verification';
+
+        $('#app').innerHTML = shell(salesInvoicesPasswordGate(), gateTitle);
+        wireSalesInvoicesPasswordGate();
         return;
     }
 
@@ -2570,7 +2743,7 @@ function drawRevenue() {
 
                 pointRadius: 4,
 
-                pointHoverRadius: 7,
+                pointHoverRadius: user.role === 'Admin' ? 7 : 4,
 
                 pointBackgroundColor: '#20c7ff',
 
@@ -2602,19 +2775,15 @@ function drawRevenue() {
                     display: false
                 },
 
-                tooltip: {
+             tooltip: {
+    enabled: user.role === 'Admin',
 
-                    callbacks: {
-
-                        label: function(context) {
-
-                            return 'Sales: ' + money(context.parsed.y);
-
-                        }
-
-                    }
-
-                }
+    callbacks: {
+        label: function(context) {
+            return 'Sales: ' + money(context.parsed.y);
+        }
+    }
+}
 
             },
 
@@ -2646,6 +2815,8 @@ function drawRevenue() {
                         color: '#8293a7',
 
                         callback: function(value) {
+
+                            if (user.role !== 'Admin') return '';
 
                             if (value >= 1000000) {
                                 return 'PKR ' + (value / 1000000).toFixed(1) + 'M';
@@ -2682,6 +2853,8 @@ window.addEventListener('hashchange', () => {
 
         user = null;
         cart = [];
+        salesInvoicesUnlocked = false;
+        reportsUnlocked = false;
 
         render();
 
