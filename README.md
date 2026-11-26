@@ -1,4 +1,4 @@
-POS FOR USER 
+
 
 # 🖥️ Quebenix POS System
 
