@@ -1,4 +1,4 @@
-POS FOR USER 
+
 
 # 🖥️ Quebenix POS System
 
@@ -44,6 +44,5 @@ Building smart digital solutions for modern businesses.
 
 To empower businesses with reliable, efficient, and user-friendly technology that simplifies operations and supports growth.
 
----
 
 © 2026 Quebenix Technology. All Rights Reserved.
