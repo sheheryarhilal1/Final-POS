@@ -1658,3 +1658,38 @@ td b {
 .service-tile .add-service-btn {
     margin-top: auto;
 }
+.project-payment-info {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    min-width: 190px;
+    margin-top: 10px;
+    padding: 13px;
+    border: 1px solid rgba(7, 156, 255, .18);
+    border-radius: 12px;
+    background: rgba(7, 156, 255, .045);
+}
+
+.project-payment-info small {
+    color: var(--muted, #8293a7);
+    font-size: 12px;
+}
+
+.project-payment-info small b {
+    color: var(--text, #fff);
+}
+
+.payment-actions {
+    margin-top: 5px;
+}
+
+.payment-actions .btn {
+    width: 100%;
+}
+
+@media (max-width: 760px) {
+    .project-payment-info {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}

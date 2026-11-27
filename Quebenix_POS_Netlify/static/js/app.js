@@ -55,12 +55,12 @@ const defaults = {
             name: 'Website Development',
             category: 'Web Development',
             description: 'Business websites, landing pages and eCommerce',
-            price: 60000,
+            price: 25000,
             active: 1,
             packages: {
-                standard: { name: 'Standard', price: 60000 },
-                golden: { name: 'Golden', price: 120000 },
-                premium: { name: 'Premium', price: 250000 }
+                standard: { name: 'Standard', price: 25000 },
+                golden: { name: 'Golden', price: 60000 },
+                premium: { name: 'Premium', price: 120000 }
             }
         },
         {
@@ -68,12 +68,12 @@ const defaults = {
             name: 'Mobile App Development',
             category: 'Mobile Apps',
             description: 'Android and iOS application development',
-            price: 250000,
+            price: 40000,
             active: 1,
             packages: {
-                standard: { name: 'Standard', price: 250000 },
-                golden: { name: 'Golden', price: 500000 },
-                premium: { name: 'Premium', price: 900000 }
+                standard: { name: 'Standard', price: 40000 },
+                golden: { name: 'Golden', price: 80000 },
+                premium: { name: 'Premium', price: 150000 }
             }
         },
         {
@@ -81,6 +81,71 @@ const defaults = {
             name: 'Power BI Dashboard',
             category: 'Data Analytics',
             description: 'Interactive BI dashboards and reporting',
+            price: 15000,
+            active: 1,
+            packages: {
+                standard: { name: 'Standard', price: 15000 },
+                golden: { name: 'Golden', price: 35000 },
+                premium: { name: 'Premium', price: 75000 }
+            }
+        },
+        {
+            id: 4,
+            name: 'Data Analysis',
+            category: 'Data Analytics',
+            description: 'SQL, Python, Excel analysis and insights',
+            price: 10000,
+            active: 1,
+            packages: {
+                standard: { name: 'Standard', price: 10000 },
+                golden: { name: 'Golden', price: 25000 },
+                premium: { name: 'Premium', price: 50000 }
+            }
+        },
+        {
+            id: 5,
+            name: 'QA Testing',
+            category: 'Quality Assurance',
+            description: 'Manual testing, automation, API and performance testing',
+            price: 10000,
+            active: 1,
+            packages: {
+                standard: { name: 'Standard', price: 10000 },
+                golden: { name: 'Golden', price: 25000 },
+                premium: { name: 'Premium', price: 50000 }
+            }
+        },
+        {
+            id: 6,
+            name: 'SEO',
+            category: 'SEO',
+            description: 'Technical SEO, on-page optimization and content strategy',
+            price: 15000,
+            active: 1,
+            packages: {
+                standard: { name: 'Standard', price: 15000 },
+                golden: { name: 'Golden', price: 30000 },
+                premium: { name: 'Premium', price: 60000 }
+            }
+        },
+        {
+            id: 7,
+            name: 'Digital Marketing',
+            category: 'Digital Marketing',
+            description: 'Social media, campaigns and performance marketing',
+            price: 15000,
+            active: 1,
+            packages: {
+                standard: { name: 'Standard', price: 15000 },
+                golden: { name: 'Golden', price: 30000 },
+                premium: { name: 'Premium', price: 50000 }
+            }
+        },
+        {
+            id: 8,
+            name: 'Data Science',
+            category: 'Data Science',
+            description: 'Data modeling, predictive analytics and machine learning solutions',
             price: 35000,
             active: 1,
             packages: {
@@ -90,81 +155,16 @@ const defaults = {
             }
         },
         {
-            id: 4,
-            name: 'Data Analysis',
-            category: 'Data Analytics',
-            description: 'SQL, Python, Excel analysis and insights',
-            price: 20000,
-            active: 1,
-            packages: {
-                standard: { name: 'Standard', price: 20000 },
-                golden: { name: 'Golden', price: 45000 },
-                premium: { name: 'Premium', price: 90000 }
-            }
-        },
-        {
-            id: 5,
-            name: 'QA Testing',
-            category: 'Quality Assurance',
-            description: 'Manual testing, automation, API and performance testing',
-            price: 25000,
-            active: 1,
-            packages: {
-                standard: { name: 'Standard', price: 25000 },
-                golden: { name: 'Golden', price: 50000 },
-                premium: { name: 'Premium', price: 100000 }
-            }
-        },
-        {
-            id: 6,
-            name: 'SEO',
-            category: 'SEO',
-            description: 'Technical SEO, on-page optimization and content strategy',
-            price: 35000,
-            active: 1,
-            packages: {
-                standard: { name: 'Standard', price: 35000 },
-                golden: { name: 'Golden', price: 65000 },
-                premium: { name: 'Premium', price: 110000 }
-            }
-        },
-        {
-            id: 7,
-            name: 'Digital Marketing',
-            category: 'Digital Marketing',
-            description: 'Social media, campaigns and performance marketing',
-            price: 30000,
-            active: 1,
-            packages: {
-                standard: { name: 'Standard' },
-                golden: { name: 'Golden' },
-                premium: { name: 'Premium' }
-            }
-        },
-        {
-            id: 8,
-            name: 'Data Science',
-            category: 'Data Science',
-            description: 'Data modeling, predictive analytics and machine learning solutions',
-            price: 75000,
-            active: 1,
-            packages: {
-                standard: { name: 'Standard', },
-                golden: { name: 'Golden',  },
-                premium: { name: 'Premium' }
-            }
-        },
-        {
             id: 9,
             name: 'UI/UX Design',
             category: 'Design',
             description: 'User research, wireframes and interface design',
-            price: 30000,
+            price: 15000,
             active: 1,
             packages: {
-                standard: { name: 'Standard'},
-                golden: { name: 'Golden' },
-                premium: { name: 'Premium' }
+                standard: { name: 'Standard', price: 15000 },
+                golden: { name: 'Golden', price: 30000 },
+                premium: { name: 'Premium', price: 60000 }
             }
         }
     ],
@@ -175,7 +175,7 @@ const defaults = {
         phone: '+92 326 2434508',
         address: 'Karachi, Pakistan',
         currency: 'PKR',
-        tax_rate: 0,
+        tax_rate: 5,
         logo_url: 'static/img/quebenix-logo.jpg'
     }
 };
@@ -196,6 +196,11 @@ try {
 db.users = Array.isArray(db.users) ? db.users : [];
 db.sales = Array.isArray(db.sales) ? db.sales : [];
 db.projects = Array.isArray(db.projects) ? db.projects : [];
+// Project payment migration: preserve existing projects and initialize payment history.
+db.projects = db.projects.map(project => ({
+    ...project,
+    payments: Array.isArray(project.payments) ? project.payments : []
+}));
 db.expenses = Array.isArray(db.expenses) ? db.expenses : [];
 db.services = Array.isArray(db.services) ? db.services : [];
 db.settings = db.settings && typeof db.settings === 'object'
@@ -258,18 +263,54 @@ db.clients = [...storedClients, ...legacyClients]
 /* Keep the existing database key and all client data persistent. */
 localStorage.setItem('quebenix_pos_db', JSON.stringify(db));
 
-db.services.forEach(s => {
-    s.packages ||= defaultPackages(s.price);
 
-    ['standard', 'golden', 'premium'].forEach(key => {
-        if (!s.packages[key]) {
-            s.packages[key] = {
-                name: key.charAt(0).toUpperCase() + key.slice(1),
-                price: Number(s.price || 0)
-            };
-        }
-    });
+/* =====================================================
+   SERVICE PRICE SYNCHRONIZATION
+   Sync default service prices with existing localStorage
+===================================================== */
+
+// Update existing default services using latest defaults.
+// Newly added custom services will remain unchanged.
+
+db.services.forEach(service => {
+
+    const defaultService = defaults.services.find(
+        item =>
+            String(item.id) === String(service.id) &&
+            item.name === service.name
+    );
+
+    if (defaultService) {
+
+        service.price = Number(defaultService.price);
+
+        service.packages = structuredClone(
+            defaultService.packages
+        );
+
+    } else {
+
+        service.packages ||= defaultPackages(service.price);
+
+        ['standard', 'golden', 'premium'].forEach(key => {
+
+            if (!service.packages[key]) {
+
+                service.packages[key] = {
+                    name: key.charAt(0).toUpperCase() + key.slice(1),
+                    price: Number(service.price || 0)
+                };
+
+            }
+
+        });
+
+    }
+
 });
+
+save();
+
 
 function save() {
     localStorage.setItem('quebenix_pos_db', JSON.stringify(db));
@@ -295,17 +336,17 @@ function projectClientOptions(selectedId = '') {
     return `
         <option value="">Select client</option>
         ${clients.map(client => {
-            const id = String(client.id ?? '');
-            const name = clientDisplayName(client);
-            const company = String(client.company || '').trim();
-            const label = company && company !== name
-                ? `${name} — ${company}`
-                : name;
+        const id = String(client.id ?? '');
+        const name = clientDisplayName(client);
+        const company = String(client.company || '').trim();
+        const label = company && company !== name
+            ? `${name} — ${company}`
+            : name;
 
-            return `<option value="${esc(id)}" ${String(selectedId) === id ? 'selected' : ''}>
+        return `<option value="${esc(id)}" ${String(selectedId) === id ? 'selected' : ''}>
                 ${esc(label)}
             </option>`;
-        }).join('')}
+    }).join('')}
     `;
 }
 
@@ -355,7 +396,7 @@ function toggleSidebar() {
         : openSidebar();
 }
 
-document.addEventListener('click', function(e) {
+document.addEventListener('click', function (e) {
 
     const menuBtn = e.target.closest('#mobileMenu');
     const sidebar = $('.sidebar');
@@ -528,11 +569,11 @@ function shell(content, title) {
 
                     <span class="top-date">
                         ${new Date().toLocaleDateString('en', {
-                            weekday: 'short',
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric'
-                        })}
+        weekday: 'short',
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+    })}
                     </span>
 
                     <div class="user-chip">
@@ -590,11 +631,11 @@ function status(s) {
 
 function dashboard() {
 
-   let revenue = db.sales
-    .filter(s => s.status === 'Paid')
-    .reduce((a, s) => a + Number(s.total || 0), 0);
+    let revenue = db.sales
+        .filter(s => s.status === 'Paid')
+        .reduce((a, s) => a + Number(s.total || 0), 0);
 
-const isAdmin = user.role === 'Admin';
+    const isAdmin = user.role === 'Admin';
     let active = db.projects
         .filter(p => !['Completed', 'Cancelled'].includes(p.status)).length;
 
@@ -844,7 +885,7 @@ function services() {
 
             <label>Category *</label>
             <select name="category">
-                ${['Web Development','Mobile Apps','Data Analytics','Quality Assurance','Marketing','Design','SEO','Data Science','Other'].map(x => `<option>${x}</option>`).join('')}
+                ${['Web Development', 'Mobile Apps', 'Data Analytics', 'Quality Assurance', 'Marketing', 'Design', 'SEO', 'Data Science', 'Other'].map(x => `<option>${x}</option>`).join('')}
             </select>
 
             <label>Description</label>
@@ -894,15 +935,22 @@ function services() {
                                     <b>${esc(s.name)}</b>
                                     <small class="cell-sub">${esc(s.category)}</small>
                                 </td>
+<td class="money">
+    ${money(s.packages?.standard?.price ?? s.price)}
+</td>
 
-                                <td class="money">${money(s.packages.standard.price)}</td>
-                                <td class="money">${money(s.packages.golden.price)}</td>
-                                <td class="money">${money(s.packages.premium.price)}</td>
+<td class="money">
+    ${money(s.packages?.golden?.price ?? s.price)}
+</td>
+
+<td class="money">
+    ${money(s.packages?.premium?.price ?? s.price)}
+</td>
 
                                 <td>
                                     ${s.active
-                                        ? `<button class="icon-btn" onclick="archiveService(${s.id})">×</button>`
-                                        : '<span class="muted">Archived</span>'}
+            ? `<button class="icon-btn" onclick="archiveService(${s.id})">×</button>`
+            : '<span class="muted">Archived</span>'}
                                 </td>
                             </tr>
                         `).join('') || tableEmpty(5, 'No services in catalog.')}
@@ -960,7 +1008,7 @@ function pos() {
 
             <div class="category-filter">
 
-                ${[['all','All services'],['Web Development','Web'],['Data Analytics','Analytics'],['Mobile Apps','Mobile'],['Quality Assurance','QA']].map((x,i) => `
+                ${[['all', 'All services'], ['Web Development', 'Web'], ['Data Analytics', 'Analytics'], ['Mobile Apps', 'Mobile'], ['Quality Assurance', 'QA']].map((x, i) => `
                     <button type="button"
                         class="filter-chip ${i === 0 ? 'active' : ''}"
                         onclick="filterCategory('${x[0]}',this)">
@@ -974,18 +1022,18 @@ function pos() {
 
                 ${active.map(s => {
 
-                    const packages = s.packages || defaultPackages(s.price);
+        const packages = s.packages || defaultPackages(s.price);
 
-                    return `<div class="service-tile"
+        return `<div class="service-tile"
                         data-id="${s.id}"
                         data-name="${esc(s.name)}"
                         data-category="${esc(s.category)}">
 
                         <span class="service-symbol">
                             ${s.category.includes('Web') ? '⌘' :
-                                s.category.includes('Mobile') ? '▣' :
-                                s.category.includes('Data') ? '▥' :
-                                s.category.includes('Quality') ? '✓' : '✦'}
+                s.category.includes('Mobile') ? '▣' :
+                    s.category.includes('Data') ? '▥' :
+                        s.category.includes('Quality') ? '✓' : '✦'}
                         </span>
 
                         <b>${esc(s.name)}</b>
@@ -996,7 +1044,7 @@ function pos() {
                         <select class="package-select"
                             onchange="updateServicePrice(this)">
 
-                            ${['standard','golden','premium'].map(key => `
+                            ${['standard', 'golden', 'premium'].map(key => `
                                 <option value="${key}"
                                     data-price="${Number(packages[key]?.price ?? s.price)}">
                                     ${esc(packages[key]?.name || key)}
@@ -1017,7 +1065,7 @@ function pos() {
 
                     </div>`;
 
-                }).join('') || '<p class="empty">Add services to your catalog first.</p>'}
+    }).join('') || '<p class="empty">Add services to your catalog first.</p>'}
 
             </div>
 
@@ -1364,8 +1412,8 @@ function projects() {
             </select>
             <small class="form-hint">
                 ${db.clients.length
-                    ? `${db.clients.length} client${db.clients.length === 1 ? '' : 's'} available`
-                    : 'Add a client in the Clients section to link it to this project.'}
+            ? `${db.clients.length} client${db.clients.length === 1 ? '' : 's'} available`
+            : 'Add a client in the Clients section to link it to this project.'}
             </small>
 
             <label>Service</label>
@@ -1373,7 +1421,7 @@ function projects() {
 
             <label>Status</label>
             <select name="status">
-                ${['Planning','In Progress','On Hold','Completed','Cancelled'].map(s => `<option>${s}</option>`).join('')}
+                ${['Planning', 'In Progress', 'On Hold', 'Completed', 'Cancelled'].map(s => `<option>${s}</option>`).join('')}
             </select>
 
             <div class="form-row">
@@ -1381,8 +1429,25 @@ function projects() {
                 <div><label>Due date</label><input name="due_date" type="date"></div>
             </div>
 
-            <label>Budget (${db.settings.currency})</label>
-            <input name="budget" type="number" min="0" value="0">
+            <label>Total project budget (${db.settings.currency})</label>
+            <input name="budget" type="number" min="0" step="0.01" value="0" required>
+
+            <div class="form-row">
+                <div>
+                    <label>Initial down payment (${db.settings.currency})</label>
+                    <input name="down_payment" type="number" min="0" step="0.01" value="0">
+                </div>
+                <div>
+                    <label>Payment method</label>
+                    <select name="initial_payment_method">
+                        <option value="Cash">Cash</option>
+                        <option value="Bank Transfer">Bank Transfer</option>
+                        <option value="Card">Card</option>
+                        <option value="Online">Online</option>
+                    </select>
+                </div>
+            </div>
+            <small class="form-hint">You can record the remaining amount later from the project payment history.</small>
 
             <label>Notes</label>
             <textarea name="notes" rows="2"></textarea>
@@ -1410,16 +1475,24 @@ function projects() {
                         <div class="project-info">
                             <b>${esc(p.title || 'Untitled project')}</b>
                             <small>${esc(
-                                db.clients.find(c => String(c.id) === String(p.client_id))?.name ||
-                                p.client_name ||
-                                'No client'
-                            )} · ${esc(p.service || 'General')}</small>
-                            <small>Due: ${esc(p.due_date || 'Not set')} · ${money(p.budget || 0)}</small>
+                db.clients.find(c => String(c.id) === String(p.client_id))?.name ||
+                p.client_name ||
+                'No client'
+            )} · ${esc(p.service || 'General')}</small>
+                            <small>Due: ${esc(p.due_date || 'Not set')} · Budget: ${money(p.budget || 0)}</small>
+                            <div class="project-payment-info">
+                                <small>Received: <b>${money(projectReceived(p))}</b> · Remaining: <b>${money(projectRemaining(p))}</b></small>
+                                <small>Payment status: <b>${esc(projectPaymentStatus(p))}</b></small>
+                                <div class="project-payment-actions">
+                                    <button type="button" class="btn small" onclick="recordProjectPayment(${Number(p.id)})" ${projectRemaining(p) <= 0 ? 'disabled' : ''}>＋ Add payment</button>
+                                    <a class="btn small" href="#project-payments-${encodeURIComponent(String(p.id))}">Payment history</a>
+                                </div>
+                            </div>
                         </div>
 
                         <select class="status-select"
                             onchange="changeProjectStatus(${p.id},this.value)">
-                            ${['Planning','In Progress','On Hold','Completed','Cancelled'].map(x => `<option ${p.status === x ? 'selected' : ''}>${x}</option>`).join('')}
+                            ${['Planning', 'In Progress', 'On Hold', 'Completed', 'Cancelled'].map(x => `<option ${p.status === x ? 'selected' : ''}>${x}</option>`).join('')}
                         </select>
 
                     </div>
@@ -1457,7 +1530,7 @@ function expenses() {
 
             <label>Category</label>
             <select name="category">
-                ${['Software & tools','Marketing','Payroll','Office','Travel','Other'].map(x => `<option>${x}</option>`).join('')}
+                ${['Software & tools', 'Marketing', 'Payroll', 'Office', 'Travel', 'Other'].map(x => `<option>${x}</option>`).join('')}
             </select>
 
             <label>Amount (${db.settings.currency}) *</label>
@@ -1574,7 +1647,7 @@ function reports() {
                 </thead>
 
                 <tbody>
-                    ${Object.entries(map).sort((a,b) => b[1].revenue - a[1].revenue).map(([name,v]) => `
+                    ${Object.entries(map).sort((a, b) => b[1].revenue - a[1].revenue).map(([name, v]) => `
                         <tr>
                             <td><b>${esc(name)}</b></td>
                             <td>${v.qty}</td>
@@ -1652,8 +1725,8 @@ function staff() {
                                 <td>${esc(u.role)}</td>
                                 <td>
                                     ${u.role === 'Admin'
-                                        ? '<span class="status paid">Admin</span>'
-                                        : `<button class="status ${u.active ? 'paid' : 'pending'}" onclick="toggleStaff(${u.id})">${u.active ? 'Active' : 'Disabled'}</button>`}
+            ? '<span class="status paid">Admin</span>'
+            : `<button class="status ${u.active ? 'paid' : 'pending'}" onclick="toggleStaff(${u.id})">${u.active ? 'Active' : 'Disabled'}</button>`}
                                 </td>
                             </tr>
                         `).join('')}
@@ -1712,7 +1785,7 @@ function settings() {
             <div>
                 <label>Currency code</label>
                 <select name="currency">
-                    ${['PKR','USD','GBP','AED','EUR'].map(c => `<option ${s.currency === c ? 'selected' : ''}>${c}</option>`).join('')}
+                    ${['PKR', 'USD', 'GBP', 'AED', 'EUR'].map(c => `<option ${s.currency === c ? 'selected' : ''}>${c}</option>`).join('')}
                 </select>
             </div>
 
@@ -1957,6 +2030,24 @@ function render() {
         return;
     }
 
+    // Project payment receipt route.
+    if (location.hash.startsWith('#project-receipt-')) {
+        const match = location.hash.match(/^#project-receipt-(\d+)-(\d+)$/);
+        if (match) {
+            const projectId = match[1];
+            const paymentId = match[2];
+            $('#app').innerHTML = shell(projectPaymentReceiptView(projectId, paymentId), 'Project payment receipt');
+            return;
+        }
+    }
+
+    // Project payment history route.
+    if (location.hash.startsWith('#project-payments-')) {
+        const projectId = decodeURIComponent(location.hash.slice('#project-payments-'.length));
+        $('#app').innerHTML = shell(projectPaymentHistoryView(projectId), 'Project payment history');
+        return;
+    }
+
     if (location.hash.startsWith('#invoice-')) {
 
         page = 'invoice';
@@ -1985,7 +2076,7 @@ function render() {
 
     if (!map[page]) page = 'dashboard';
 
-    if (['staff','settings'].includes(page) && user.role !== 'Admin') {
+    if (['staff', 'settings'].includes(page) && user.role !== 'Admin') {
         page = 'dashboard';
     }
 
@@ -2094,11 +2185,37 @@ function wireForms() {
             return;
         }
 
-        db.projects.push({
+        const budget = Number(d.budget || 0);
+        const downPayment = Number(d.down_payment || 0);
+
+        if (!Number.isFinite(budget) || budget < 0 || !Number.isFinite(downPayment) || downPayment < 0) {
+            alert('Please enter valid project budget and down payment amounts.');
+            return;
+        }
+
+        if (downPayment > budget) {
+            alert('Initial down payment cannot be greater than the total project budget.');
+            return;
+        }
+
+        const projectId = uid();
+        const payments = downPayment > 0 ? [{
             id: uid(),
-            ...d,
+            amount: downPayment,
+            method: d.initial_payment_method || 'Cash',
+            date: today(),
+            created_at: new Date().toLocaleString(),
+            note: 'Initial down payment'
+        }] : [];
+
+        const { down_payment, initial_payment_method, ...projectData } = d;
+
+        db.projects.push({
+            id: projectId,
+            ...projectData,
             client_id: c ? String(c.id) : '',
-            budget: Number(d.budget || 0),
+            budget,
+            payments,
             client_name: c ? clientDisplayName(c) : '',
             client_company: c?.company || '',
             client_email: c?.email || '',
@@ -2107,6 +2224,15 @@ function wireForms() {
 
         save();
         render();
+
+        if (downPayment > 0) {
+            const project = db.projects.find(x => String(x.id) === String(projectId));
+            const firstPayment = project?.payments?.[0];
+            if (firstPayment && confirm('Project created. Would you like to print the down-payment receipt now?')) {
+                location.hash = `#project-receipt-${projectId}-${firstPayment.id}`;
+                render();
+            }
+        }
 
     });
 
@@ -2539,6 +2665,116 @@ function archiveService(id) {
 
 }
 
+/* =====================================================
+   PROJECT PAYMENT TRACKING & RECEIPTS
+===================================================== */
+
+function projectReceived(project) {
+    return (Array.isArray(project?.payments) ? project.payments : [])
+        .reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+}
+
+function projectRemaining(project) {
+    return Math.max(0, Number(project?.budget || 0) - projectReceived(project));
+}
+
+function projectPaymentStatus(project) {
+    const budget = Number(project?.budget || 0);
+    const received = projectReceived(project);
+    if (budget <= 0) return received > 0 ? 'Paid' : 'No budget set';
+    if (received <= 0) return 'Unpaid';
+    if (received >= budget) return 'Fully paid';
+    return 'Partially paid';
+}
+
+function recordProjectPayment(projectId) {
+    const project = db.projects.find(x => String(x.id) === String(projectId));
+    if (!project) return alert('Project not found.');
+
+    project.payments = Array.isArray(project.payments) ? project.payments : [];
+    const remaining = projectRemaining(project);
+    if (remaining <= 0) return alert('This project is already fully paid.');
+
+    const amountInput = prompt(`Remaining balance: ${money(remaining)}\nEnter payment amount:`);
+    if (amountInput === null) return;
+    const amount = Number(String(amountInput).replace(/,/g, '').trim());
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+        alert('Please enter a valid payment amount greater than zero.');
+        return;
+    }
+    if (amount > remaining) {
+        alert(`Payment cannot exceed the remaining balance of ${money(remaining)}.`);
+        return;
+    }
+
+    const methodInput = prompt('Payment method: Cash, Bank Transfer, Card, or Online', 'Cash');
+    if (methodInput === null) return;
+    const allowedMethods = ['Cash', 'Bank Transfer', 'Card', 'Online'];
+    const method = allowedMethods.find(x => x.toLowerCase() === methodInput.trim().toLowerCase());
+    if (!method) {
+        alert('Please use one of these payment methods: Cash, Bank Transfer, Card, Online.');
+        return;
+    }
+
+    const note = prompt('Payment note (optional):', '') ?? '';
+    const payment = {
+        id: uid(),
+        amount,
+        method,
+        date: today(),
+        created_at: new Date().toLocaleString(),
+        note: note.trim()
+    };
+
+    project.payments.push(payment);
+    save();
+    render();
+
+    if (confirm('Payment saved successfully. Would you like to open and print its receipt?')) {
+        location.hash = `#project-receipt-${project.id}-${payment.id}`;
+        render();
+    }
+}
+
+function projectPaymentHistoryView(projectId) {
+    const project = db.projects.find(x => String(x.id) === String(projectId));
+    if (!project) return `<div class="panel"><h3>Project not found</h3><a href="#projects">Back to projects</a></div>`;
+
+    const payments = (Array.isArray(project.payments) ? project.payments : []).slice().reverse();
+    return `<div class="page-heading"><div><span class="eyebrow">PAYMENT RECORDS</span><h1>${esc(project.title || 'Project')}</h1><p>Complete payment history for this project.</p></div><a class="btn" href="#projects">← Back to projects</a></div>
+        <div class="stats-grid">
+            <div class="stat-card"><span>Project budget</span><b>${money(project.budget || 0)}</b></div>
+            <div class="stat-card"><span>Total received</span><b>${money(projectReceived(project))}</b></div>
+            <div class="stat-card"><span>Remaining balance</span><b>${money(projectRemaining(project))}</b></div>
+        </div>
+        <div class="panel table-panel"><div class="panel-head"><div><h3>Payment history</h3><p>${payments.length} payment record(s) · ${esc(projectPaymentStatus(project))}</p></div><button class="btn primary" type="button" onclick="recordProjectPayment(${Number(project.id)})" ${projectRemaining(project) <= 0 ? 'disabled' : ''}>＋ Add payment</button></div>
+        ${payments.length ? `<div class="table-wrap"><table><thead><tr><th>Date</th><th>Payment ID</th><th>Method</th><th>Note</th><th>Amount</th><th>Receipt</th></tr></thead><tbody>${payments.map(payment => `<tr><td>${esc(payment.date || '—')}</td><td>#${esc(payment.id)}</td><td>${esc(payment.method || 'Cash')}</td><td>${esc(payment.note || '—')}</td><td><b>${money(payment.amount || 0)}</b></td><td><a class="btn small" href="#project-receipt-${encodeURIComponent(String(project.id))}-${encodeURIComponent(String(payment.id))}">View receipt</a></td></tr>`).join('')}</tbody></table></div>` : '<p class="empty">No payments recorded for this project yet.</p>'}</div>`;
+}
+
+function projectPaymentReceiptView(projectId, paymentId) {
+    const project = db.projects.find(x => String(x.id) === String(projectId));
+    const payment = project?.payments?.find(x => String(x.id) === String(paymentId));
+    if (!project || !payment) return `<div class="panel"><h3>Payment receipt not found</h3><a href="#projects">Back to projects</a></div>`;
+
+    const client = db.clients.find(x => String(x.id) === String(project.client_id));
+    const paymentIndex = (project.payments || []).findIndex(x => String(x.id) === String(paymentId));
+    const receivedAfterPayment = (project.payments || [])
+        .slice(0, paymentIndex + 1)
+        .reduce((sum, x) => sum + Number(x.amount || 0), 0);
+    const remainingAfterPayment = Math.max(0, Number(project.budget || 0) - receivedAfterPayment);
+
+    return `<div class="page-heading no-print"><div><span class="eyebrow">QUEBENIX TECHNOLOGY</span><h1>Project payment receipt</h1><p>Receipt for the payment recorded against this project.</p></div><div class="row"><a class="btn" href="#project-payments-${encodeURIComponent(String(project.id))}">Payment history</a><button class="btn primary" type="button" onclick="window.print()">Print receipt</button></div></div>
+        <div class="invoice-paper project-payment-receipt">
+            <div class="invoice-top"><div><h2>${esc(db.settings.company_name || 'Quebenix Technology')}</h2><p>${esc(db.settings.address || '')}</p><p>${esc(db.settings.email || '')} · ${esc(db.settings.phone || '')}</p></div><div class="invoice-number"><b>PAYMENT RECEIPT</b><span>Receipt #${esc(payment.id)}</span><span>${esc(payment.date || today())}</span></div></div>
+            <hr>
+            <div class="invoice-meta"><div><small>Received from</small><b>${esc(client?.name || project.client_name || 'Client')}</b><span>${esc(client?.company || project.client_company || '')}</span><span>${esc(client?.email || project.client_email || '')}</span><span>${esc(client?.phone || project.client_phone || '')}</span></div><div><small>Project</small><b>${esc(project.title || 'Project')}</b><span>${esc(project.service || 'General service')}</span><span>Project ID: ${esc(project.id)}</span></div></div>
+            <div class="table-wrap"><table><thead><tr><th>Description</th><th>Method</th><th>Date</th><th>Amount</th></tr></thead><tbody><tr><td>Project payment${payment.note ? `<small>${esc(payment.note)}</small>` : ''}</td><td>${esc(payment.method || 'Cash')}</td><td>${esc(payment.date || '—')}</td><td><b>${money(payment.amount || 0)}</b></td></tr></tbody></table></div>
+            <div class="invoice-totals"><div><span>Total project budget</span><b>${money(project.budget || 0)}</b></div><div><span>Received up to this receipt</span><b>${money(receivedAfterPayment)}</b></div><div class="grand"><span>Remaining balance</span><strong>${money(remainingAfterPayment)}</strong></div></div>
+            <div class="invoice-thanks">Thank you for choosing ${esc(db.settings.company_name || 'Quebenix Technology')}.<small>INNOVATE · DEVELOP · GROW</small></div>
+        </div>`;
+}
+
 function changeProjectStatus(id, v) {
 
     let p = db.projects.find(x => x.id === id);
@@ -2775,15 +3011,15 @@ function drawRevenue() {
                     display: false
                 },
 
-             tooltip: {
-    enabled: user.role === 'Admin',
+                tooltip: {
+                    enabled: user.role === 'Admin',
 
-    callbacks: {
-        label: function(context) {
-            return 'Sales: ' + money(context.parsed.y);
-        }
-    }
-}
+                    callbacks: {
+                        label: function (context) {
+                            return 'Sales: ' + money(context.parsed.y);
+                        }
+                    }
+                }
 
             },
 
@@ -2814,7 +3050,7 @@ function drawRevenue() {
 
                         color: '#8293a7',
 
-                        callback: function(value) {
+                        callback: function (value) {
 
                             if (user.role !== 'Admin') return '';
 
