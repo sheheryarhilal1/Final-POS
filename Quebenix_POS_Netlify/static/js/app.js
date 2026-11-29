@@ -195,6 +195,16 @@ try {
 
 db.users = Array.isArray(db.users) ? db.users : [];
 db.sales = Array.isArray(db.sales) ? db.sales : [];
+db.sales = db.sales.map(sale => {
+    if (Array.isArray(sale.payments)) return sale;
+    const paid = String(sale.status || '').toLowerCase() === 'paid' ? Number(sale.total || 0) : 0;
+    return {...sale, payments: paid > 0 ? [{
+        id: `legacy-${sale.id}`, amount: paid, method: sale.payment_method || 'Cash',
+        date: sale.created_at || today(), created_at: sale.created_at || '',
+        note: 'Existing payment (migrated)'
+    }] : []};
+});
+
 db.projects = Array.isArray(db.projects) ? db.projects : [];
 // Project payment migration: preserve existing projects and initialize payment history.
 db.projects = db.projects.map(project => ({
@@ -631,9 +641,7 @@ function status(s) {
 
 function dashboard() {
 
-    let revenue = db.sales
-        .filter(s => s.status === 'Paid')
-        .reduce((a, s) => a + Number(s.total || 0), 0);
+    let revenue = db.sales.reduce((sum, sale) => sum + saleReceived(sale), 0);
 
     const isAdmin = user.role === 'Admin';
     let active = db.projects
@@ -742,6 +750,8 @@ function dashboard() {
                         <th>DATE</th>
                         <th>PAYMENT</th>
                         <th>STATUS</th>
+                        <th class="right">RECEIVED</th>
+                        <th class="right">DUE</th>
                         <th class="right">TOTAL</th>
                     </tr>
                 </thead>
@@ -1127,12 +1137,10 @@ function pos() {
                     <option>Online</option>
                 </select>
 
-                <label>Payment status</label>
-
-                <select id="payment-status">
-                    <option>Paid</option>
-                    <option>Pending</option>
-                </select>
+                <label>Amount received now</label>
+                <input id="initial-payment" type="number" min="0" step="0.01"
+                    value="0" placeholder="Enter amount received">
+                <small class="secure-note">Remaining balance can be collected later from this same invoice.</small>
 
                 <label>Order notes</label>
 
@@ -1237,10 +1245,12 @@ function sales() {
                             <td>${esc(s.created_at)}</td>
                             <td>${esc(s.payment_method)}</td>
                             <td>${status(s.status)}</td>
+                            <td class="right money">${money(saleReceived(s))}</td>
+                            <td class="right money">${money(saleRemaining(s))}</td>
                             <td class="right money">${money(s.total)}</td>
                             <td><a class="text-link" href="#invoice-${s.id}">View →</a></td>
                         </tr>
-                    `).join('') || tableEmpty(7, 'No sales recorded yet.')}
+                    `).join('') || tableEmpty(9, 'No sales recorded yet.')}
                 </tbody>
 
             </table>
@@ -1819,137 +1829,71 @@ function settings() {
 ===================================================== */
 
 function invoice(id) {
-
-    let s = db.sales.find(x => x.id === id);
-
-    if (!s) {
-        go('sales');
-        return '';
-    }
-
+    const s = db.sales.find(x => String(x.id) === String(id));
+    if (!s) { go('sales'); return ''; }
     currentInvoice = s;
+    syncSalePaymentStatus(s);
 
-    let c = db.clients.find(x => String(x.id) === String(s.client_id)) || {};
-    const billedToName = s.client_name || c.name || s.customer_type_label || 'Customer';
-    const billedToCompany = s.client_company || c.company || '';
-    const billedToEmail = s.client_email || c.email || '';
-    const billedToPhone = s.client_phone || c.phone || '';
-    const billedToAddress = s.client_address || c.address || '';
-    const customerTypeLabel = s.customer_type_label || ({
-        walkin: 'Walk-in Customer',
-        company: 'Company Customer',
-        freelancer: 'Freelancer Customer',
-        online: 'Online Customer'
-    }[s.customer_type] || '');
+    const c = db.clients.find(x => String(x.id) === String(s.client_id)) || {};
+    const name = s.client_name || c.name || s.customer_type_label || 'Customer';
+    const company = s.client_company || c.company || '';
+    const email = s.client_email || c.email || '';
+    const phone = s.client_phone || c.phone || '';
+    const address = s.client_address || c.address || '';
+    const payments = salePayments(s).map((p, i) => `
+        <tr><td>${i + 1}</td><td>${esc(p.date || p.created_at || '—')}</td>
+        <td>${esc(p.method || 'Cash')}</td><td>${esc(p.note || '—')}</td>
+        <td class="right money"><b>${money(p.amount)}</b></td></tr>`).join('');
 
     return `<div class="page-heading no-print">
-
-        <div>
-            <span class="eyebrow">PAYMENT DOCUMENT</span>
-            <h1>Invoice</h1>
-            <p>Review or print this transaction.</p>
-        </div>
-
+        <div><span class="eyebrow">PAYMENT DOCUMENT</span><h1>Invoice</h1>
+        <p>Review invoice, payment history and remaining balance.</p></div>
         <div class="heading-actions">
             <a class="btn secondary" href="#sales">← Back to sales</a>
+            ${saleRemaining(s) > 0 ? `<button class="btn secondary" onclick="addSalePayment(${s.id})">＋ Record payment</button>` : ''}
             <button class="btn primary" onclick="window.print()">Print / Save PDF ↗</button>
         </div>
-
     </div>
-
     <div class="invoice-sheet">
-
         <div class="invoice-head">
-
-            <div class="brand">
-                <img class="invoice-full-logo"
-                    src="${esc(db.settings.logo_url || 'static/img/quebenix-logo.jpg')}">
-            </div>
-
-            <div class="invoice-title">
-                <span>INVOICE</span>
-                <h2>${esc(s.invoice_no)}</h2>
-                <small>${esc(s.created_at)}</small>
-            </div>
-
+            <div class="brand"><img class="invoice-full-logo" src="${esc(db.settings.logo_url || 'static/img/quebenix-logo.jpg')}"></div>
+            <div class="invoice-title"><span>INVOICE</span><h2>${esc(s.invoice_no)}</h2><small>${esc(s.created_at)}</small></div>
         </div>
-
         <div class="invoice-parties">
-
-            <div>
-                <small>BILLED TO</small>
-                <h3>${esc(billedToName)}</h3>
-                ${customerTypeLabel ? `<span class="customer-type">${esc(customerTypeLabel)}</span>` : ''}
-                <p>${esc(billedToCompany)}<br>
-                ${esc(billedToEmail)}<br>
-                ${esc(billedToPhone)}<br>
-                ${esc(billedToAddress)}</p>
-            </div>
-
-            <div>
-                <small>FROM</small>
-                <h3>${esc(db.settings.company_name)}</h3>
-                <p>${esc(db.settings.email)}<br>
-                ${esc(db.settings.phone)}<br>
-                ${esc(db.settings.address)}</p>
-            </div>
-
+            <div><small>BILLED TO</small><h3>${esc(name)}</h3>
+                <p>${esc(company)}<br>${esc(email)}<br>${esc(phone)}<br>${esc(address)}</p></div>
+            <div><small>FROM</small><h3>${esc(db.settings.company_name)}</h3>
+                <p>${esc(db.settings.email)}<br>${esc(db.settings.phone)}<br>${esc(db.settings.address)}</p></div>
         </div>
-
-        <table>
-
-            <thead>
-                <tr>
-                    <th>DESCRIPTION</th>
-                    <th>PACKAGE</th>
-                    <th>QTY</th>
-                    <th>UNIT PRICE</th>
-                    <th class="right">AMOUNT</th>
-                </tr>
-            </thead>
-
-            <tbody>
-                ${s.items.map(i => `
-                    <tr>
-                        <td><b>${esc(i.name)}</b></td>
-                        <td><span class="pill">${esc(i.packageName || 'Standard')}</span></td>
-                        <td>${i.qty}</td>
-                        <td>${money(i.price)}</td>
-                        <td class="right">${money(i.line_total)}</td>
-                    </tr>
-                `).join('')}
-            </tbody>
-
-        </table>
-
+        <table><thead><tr><th>DESCRIPTION</th><th>PACKAGE</th><th>QTY</th><th>UNIT PRICE</th><th class="right">AMOUNT</th></tr></thead>
+        <tbody>${(s.items || []).map(i => `<tr>
+            <td><b>${esc(i.name)}</b></td><td><span class="pill">${esc(i.packageName || 'Standard')}</span></td>
+            <td>${Number(i.qty || 0)}</td><td>${money(i.price)}</td>
+            <td class="right">${money(i.line_total ?? Number(i.price || 0) * Number(i.qty || 0))}</td>
+        </tr>`).join('')}</tbody></table>
         <div class="invoice-bottom">
-
-            <div>
-                ${status(s.status)}
-                <p class="muted">Payment method: ${esc(s.payment_method)}</p>
+            <div>${status(s.status)}
+                <p class="muted">Latest payment method: ${esc(s.payment_method || '—')}</p>
                 ${s.notes ? `<p class="muted">Note: ${esc(s.notes)}</p>` : ''}
             </div>
-
             <div class="invoice-totals">
-
                 <div><span>Subtotal</span><b>${money(s.subtotal)}</b></div>
                 <div><span>Discount</span><b>− ${money(s.discount)}</b></div>
                 <div><span>Tax</span><b>${money(s.tax)}</b></div>
-
-                <div class="grand">
-                    <span>Total</span>
-                    <strong>${money(s.total)}</strong>
-                </div>
-
+                <div class="grand"><span>Invoice total</span><strong>${money(s.total)}</strong></div>
+                <div><span>Total received</span><b>${money(saleReceived(s))}</b></div>
+                <div class="grand"><span>Remaining due</span><strong>${money(saleRemaining(s))}</strong></div>
             </div>
-
         </div>
-
-        <div class="invoice-thanks">
-            Thank you for choosing Quebenix Technology.
-            <small>INNOVATE · DEVELOP · GROW</small>
+        <div class="panel table-panel" style="margin-top:24px">
+            <div class="panel-head"><div><h3>Payment history</h3><p>Every installment recorded against this invoice</p></div></div>
+            <div class="table-wrap"><table>
+                <thead><tr><th>#</th><th>PAYMENT DATE</th><th>METHOD</th><th>NOTE</th><th class="right">AMOUNT RECEIVED</th></tr></thead>
+                <tbody>${payments || tableEmpty(5, 'No payment received yet.')}</tbody>
+            </table></div>
         </div>
-
+        <div class="invoice-thanks">Thank you for choosing ${esc(db.settings.company_name || 'Quebenix Technology')}.
+            <small>INNOVATE · DEVELOP · GROW</small></div>
     </div>`;
 }
 
@@ -2548,93 +2492,94 @@ function updateTotals() {
    CHECKOUT
 ===================================================== */
 
+
+function salePayments(sale) {
+    return Array.isArray(sale?.payments) ? sale.payments : [];
+}
+function saleReceived(sale) {
+    return salePayments(sale).reduce((sum, p) => sum + Number(p.amount || 0), 0);
+}
+function saleRemaining(sale) {
+    return Math.max(0, Number(sale?.total || 0) - saleReceived(sale));
+}
+function salePaymentStatus(sale) {
+    const total = Number(sale?.total || 0), received = saleReceived(sale);
+    if (total > 0 && received >= total) return 'Paid';
+    return received > 0 ? 'Partially Paid' : 'Pending';
+}
+function syncSalePaymentStatus(sale) {
+    sale.payments = salePayments(sale);
+    sale.amount_received = saleReceived(sale);
+    sale.amount_due = saleRemaining(sale);
+    sale.status = salePaymentStatus(sale);
+}
+function addSalePayment(id) {
+    const sale = db.sales.find(x => String(x.id) === String(id));
+    if (!sale) return alert('Invoice not found.');
+    syncSalePaymentStatus(sale);
+    const due = saleRemaining(sale);
+    if (due <= 0) return alert('This invoice is already fully paid.');
+
+    const raw = prompt(`Invoice ${sale.invoice_no}\\nTotal: ${money(sale.total)}\\nReceived: ${money(saleReceived(sale))}\\nRemaining: ${money(due)}\\n\\nEnter amount received today:`, String(due));
+    if (raw === null) return;
+    const amount = Number(String(raw).replace(/,/g, '').trim());
+    if (!Number.isFinite(amount) || amount <= 0) return alert('Enter a valid amount greater than zero.');
+    if (amount > due) return alert(`Amount cannot exceed ${money(due)}.`);
+
+    const methodInput = prompt('Payment method: Cash, Bank Transfer, Card, or Online', sale.payment_method || 'Cash');
+    if (methodInput === null) return;
+    const methods = ['Cash', 'Bank Transfer', 'Card', 'Online'];
+    const method = methods.find(x => x.toLowerCase() === methodInput.trim().toLowerCase());
+    if (!method) return alert('Use Cash, Bank Transfer, Card, or Online.');
+
+    const note = (prompt('Payment note (optional):', '') || '').trim();
+    sale.payments.push({id: uid(), amount, method, date: today(), created_at: new Date().toLocaleString(), note});
+    sale.payment_method = method;
+    syncSalePaymentStatus(sale);
+    save();
+    render();
+}
+
+
 function checkout() {
+    if (!cart.length) return alert('Please add at least one service.');
 
-    if (!cart.length) {
+    const subtotal = cart.reduce((sum, x) => sum + x.price * x.qty, 0);
+    const discount = Math.min(subtotal, Math.max(0, Number($('#discount')?.value || 0)));
+    const tax = (subtotal - discount) * Number(db.settings.tax_rate || 0) / 100;
+    const total = subtotal - discount + tax;
+    const received = Number($('#initial-payment')?.value || 0);
 
-        alert('Please add at least one service.');
-
-        return;
-
-    }
-
+    if (!Number.isFinite(received) || received < 0 || received > total)
+        return alert(`Received amount must be between 0 and ${money(total)}.`);
     if (!confirm('Complete this sale and generate invoice?')) return;
 
-    let subtotal = cart.reduce(
-        (a, x) => a + x.price * x.qty, 0
-    );
-
-    let discount = Math.min(
-        subtotal,
-        Math.max(0, Number($('#discount')?.value || 0))
-    );
-
-    let tax = (subtotal - discount) *
-        Number(db.settings.tax_rate || 0) / 100;
-
-    const customerType = $('#customerType')?.value || 'walkin';
-    const customerTypeLabels = {
-        walkin: 'Walk-in Customer',
-        company: 'Company Customer',
-        freelancer: 'Freelancer Customer',
-        online: 'Online Customer'
-    };
-
+    const type = $('#customerType')?.value || 'walkin';
+    const labels = {walkin:'Walk-in Customer', company:'Company Customer', freelancer:'Freelancer Customer', online:'Online Customer'};
     const clientId = Number($('#cart-client')?.value) || null;
-    const c = db.clients.find(x => String(x.id) === String(clientId));
-    const clientName = c?.name || customerTypeLabels[customerType] || 'Customer';
-
-    let sale = {
-
+    const client = db.clients.find(x => String(x.id) === String(clientId));
+    const method = $('#payment-method')?.value || 'Cash';
+    const sale = {
         id: uid(),
-
-        invoice_no: 'QBX-' +
-            new Date().toISOString().slice(2, 10).replaceAll('-', '') +
-            '-' +
-            Math.random().toString(16).slice(2, 8).toUpperCase(),
-
-        client_id: clientId,
-        client_name: clientName,
-        customer_type: customerType,
-        customer_type_label: customerTypeLabels[customerType] || 'Customer',
-        client_company: c?.company || '',
-        client_email: c?.email || '',
-        client_phone: c?.phone || '',
-        client_address: c?.address || '',
-
-        subtotal,
-
-        discount,
-
-        tax,
-
-        total: subtotal - discount + tax,
-
-        payment_method: $('#payment-method').value,
-
-        status: $('#payment-status').value,
-
-        notes: $('#order-notes').value,
-
+        invoice_no: 'QBX-' + new Date().toISOString().slice(2,10).replaceAll('-','') + '-' + Math.random().toString(16).slice(2,8).toUpperCase(),
+        client_id: clientId, client_name: client?.name || labels[type] || 'Customer',
+        customer_type: type, customer_type_label: labels[type] || 'Customer',
+        client_company: client?.company || '', client_email: client?.email || '',
+        client_phone: client?.phone || '', client_address: client?.address || '',
+        subtotal, discount, tax, total, payment_method: method, status: 'Pending',
+        payments: received > 0 ? [{id:uid(), amount:received, method, date:today(),
+            created_at:new Date().toLocaleString(), note:'Initial payment at checkout'}] : [],
+        amount_received: 0, amount_due: total, notes: $('#order-notes')?.value || '',
         created_at: new Date().toLocaleString(),
-
-        items: cart.map(x => ({
-            ...x,
-            line_total: x.price * x.qty
-        }))
-
+        items: cart.map(x => ({...x, line_total:x.price*x.qty}))
     };
-
+    syncSalePaymentStatus(sale);
     db.sales.push(sale);
-
     save();
-
     cart = [];
-
     location.hash = '#invoice-' + sale.id;
-
+    page = 'invoice';
     render();
-
 }
 
 /* =====================================================
@@ -2821,7 +2766,10 @@ function exportCSV() {
             'Tax',
             'Total',
             'Payment',
-            'Status'
+            'Status',
+            'Amount Received',
+            'Remaining Due',
+            'Payment History'
         ],
 
         ...db.sales.slice().reverse().flatMap(s =>
@@ -2841,7 +2789,10 @@ function exportCSV() {
                 s.tax,
                 s.total,
                 s.payment_method,
-                s.status
+                s.status,
+                saleReceived(s),
+                saleRemaining(s),
+                salePayments(s).map(p => `${p.date || ''}: ${p.amount} (${p.method || 'Cash'})`).join(' | ')
 
             ])
 
